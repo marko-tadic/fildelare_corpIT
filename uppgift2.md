@@ -1,7 +1,8 @@
 # Task 2 - Vagrant
 
 Using Visual Studio Code, I installed Vagrant and configured the file like this: 
-```Vagrant.configure("2") do |config|
+```
+Vagrant.configure("2") do |config|
   config.vm.box = "oraclelinux/10"
   config.vm.box_url = "https://oracle.github.io/vagrant-projects/boxes/oraclelinux/10.json"
 
@@ -36,8 +37,8 @@ Using Visual Studio Code, I installed Vagrant and configured the file like this:
       vb.customize ["modifyvm", :id, "--nictype2", "virtio"]
     end
   end
-end```
-
+end
+```
 
 ### Configuration Notes
 * **Resources:** Configured the VirtualBox VMs to be lightweight with `1024 MB` of memory and a single vCPU.
