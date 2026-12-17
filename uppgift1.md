@@ -14,12 +14,16 @@ Then added my clients ip address so they are allowed to connect to the NFS serve
 /srv/nfs/share <ip_address>(rw,sync,no_subtree_check) <ip_address>(rw,sync,no_subtree_check)
 ``` 
 and opened the firewall to the NFS service
-```sudo firewall-cmd --permanent --add-service=nfs```
+```bash
+sudo firewall-cmd --permanent --add-service=nfs
+```
 
 On the client side, I installed NFS and mounted the servers shared folder to read and write file to it. 
-```sudo dnf install -y nfs-utils
+```bash
+sudo dnf install -y nfs-utils
 sudo mkdir -p /mnt/nfs/share
-sudo mount -t nfs <server_ip>:/srv/nfs/share /mnt/nfs/share```
+sudo mount -t nfs <server_ip>:/srv/nfs/share /mnt/nfs/share
+```
 
 and made the mount permanent by adding it to /etc/fstab.
 
