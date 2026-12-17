@@ -22,12 +22,12 @@ The infrastructure runs on three Oracle Linux virtual machines managed via **Vag
 ---
 
 ![Vagrant Status](images/vagrantstatus.png)
-*Vagrant status*
+- *Vagrant status*
 ![Ansible Status](images/ansiblestatus.png)
-*Ansible status*
+- *Ansible status*
 
 ---
 
 ![Cross-platform](images/sambatest.png)
 ![Sync](images/corpittest.png)
-*Files created on either client appear immediately in Windows File Explorer, and vice versa*
+- *Files created on either client appear immediately in Windows File Explorer, and vice versa*
