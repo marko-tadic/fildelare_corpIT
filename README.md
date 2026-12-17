@@ -16,9 +16,9 @@ The infrastructure runs on three Oracle Linux virtual machines managed via **Vag
 
 ## Key technical highlights
 
-- **Automated Setup**: A single ´VagrantFile´ spins up all three Oracle Linux VMs, and **Ansible** handles the heavy lifting, installing packages, setting up NFS exports and mounting the shared folder automatically.
-- **Seamless file sharing**: Both NFS and Samba point to the exact same folder (`/srv/nfs/shared`). By using a shared nfsshare group, Sambas ´force group´ setting, and default Linux ACLs (´setfacl´), files created on Windows can be edited on Linux right away--and vice versa.
-- **Locked down & secure**: The firewall only allows the exact NFS and Samba services needed, and SELinux (´samba_share_t´) is properly configured so Oracle Linux stays protected without blocking file access.
+- **Automated Setup**: A single `VagrantFile` spins up all three Oracle Linux VMs, and **Ansible** handles the heavy lifting, installing packages, setting up NFS exports and mounting the shared folder automatically.
+- **Seamless file sharing**: Both NFS and Samba point to the exact same folder (`/srv/nfs/shared`). By using a shared nfsshare group, Sambas `force group` setting, and default Linux ACLs (`setfacl`), files created on Windows can be edited on Linux right away--and vice versa.
+- **Locked down & secure**: The firewall only allows the exact NFS and Samba services needed, and SELinux (`samba_share_t`) is properly configured so Oracle Linux stays protected without blocking file access.
 ---
 
 ![Vagrant Status](images/vagrantstatus.png)
