@@ -75,9 +75,9 @@ I structured the playbook (nfs.yml) into two separate plays:
         enabled: true
 ```
 
-Created the nfsshare group (GID 2000) and the export directory /srv/nfs/shared with the proper ownership and permissions
-Configured default ACLs on srv/nfs/shared so that all newly created files and subdirectories automatically inherit read and write permissions for the nfsshare group.
-Installed nfs-utils, started and enabled the NFS service, and allowed the required NFS services through the firewall (firewalld):
+- Created the nfsshare group (GID 2000) and the export directory /srv/nfs/shared with the proper ownership and permissions
+- Configured default ACLs on srv/nfs/shared so that all newly created files and subdirectories automatically inherit read and write permissions for the nfsshare group.
+- Installed nfs-utils, started and enabled the NFS service, and allowed the required NFS services through the firewall (firewalld):
 ```bash
   - name: check if firewalld is active
       ansible.builtin.command: systemctl is-active firewalld
@@ -93,7 +93,7 @@ Installed nfs-utils, started and enabled the NFS service, and allowed the requir
         immediate: true
       when: firewalld_state.stdout == "active"
 ```
-Added the export entry to /etc/exports by looping over groups[nfs_client] to grant access to both client IPs (rw,sync,no_root_squash,no_all_squash), paired with a handler that runs exportfs -ra whenever changes occur.
+- Added the export entry to /etc/exports by looping over groups[nfs_client] to grant access to both client IPs (rw,sync,no_root_squash,no_all_squash), paired with a handler that runs exportfs -ra whenever changes occur.
 ```bash
  handlers:
     - name: Re-export shares
@@ -101,14 +101,14 @@ Added the export entry to /etc/exports by looping over groups[nfs_client] to gra
 ```
 
 **Play 2:** Configure the NFS clients (hosts: nfs_client)
-Installed nfs-utils and created the matching nfsshare group (GID 2000) on both clients so the group ID aligns with the server.
-Created /mnt/nfs_shared and permanently mounted the server's NFS share using ansible.posix.mount (which also persists the mount in /etc/fstab.
+- Installed nfs-utils and created the matching nfsshare group (GID 2000) on both clients so the group ID aligns with the server.
+- Created /mnt/nfs_shared and permanently mounted the server's NFS share using ansible.posix.mount (which also persists the mount in /etc/fstab.
 
 The playbook was executed using:
 ```bash
 ansible-playbook -i inventory.ini nfs.yml
 ```
-Step by step below
+## **Step by step below**
 
 ### Get started
 1. Start the VMs (From PowerShell / Git Bash)
