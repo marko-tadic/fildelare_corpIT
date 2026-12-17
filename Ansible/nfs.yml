@@ -1,0 +1,78 @@
+---
+- name: configure nfs server
+  hosts: nfs-server
+  become: true
+  tasks:
+    - name: install nfs utils
+      ansible.builtin.yum:
+        name:
+          - nfs-utils
+          - acl
+        state: present
+    - name: create nfs shared group
+      ansible.builtin.group:
+        name: "{{ nfs_group  }}"
+        gid: "{{ nfs_gid }}"
+        state: present
+      
+    - name: add vagrant user to shared group
+      ansible.builtin.user:
+        name: vagrant
+        groups: "{{ nfs_group }}"
+        append: true
+    
+    - name: create export dir
+      ansible.builtin.file:
+        path: "{{ nfs_export_path }}"
+        state: directory
+        owner: root
+        group: "{{ nfs_group }}"
+        mode: "2770"
+    
+    - name: group rwx on export directory
+      ansible.posix.acl:
+        path: "{{ nfs_export_path }}"
+        entity: "{{ nfs_group }}"
+        etype: group
+        permissions: rwx
+        state: present
+
+    - name: default acl for files/dirs to inherit groups rwx
+      ansible.posix.acl:
+        path: "{{ nfs_export_path }}"
+        entity: "{{ nfs_group }}"
+        etype: group
+        permissions: rwx
+        default: true
+        state: present
+
+    - name: configure /etc/exports
+      ansible.builtin.lineinfile:
+        path: /etc/exports
+        line: "{{ nfs_export_path }} {{ nfs_client_ip }}(rw,sync,no_root_squash,no_all_squash)"
+        create: true
+      notify: Re-export shares
+    
+    - name: enable and start nfs-server
+      ansible.builtin.service:
+        name: nfs-server
+        state: started
+        enabled: true
+
+    - name: check if firewalld is active
+      ansible.builtin.command: systemctl is-active firewalld
+      register: firewalld_state
+      changed_when: false
+      failed_when: false
+    
+    - name: open nfs ports in firewalld
+      ansible.builtin.firewalld:
+        service: nfs
+        permanent: true
+        state: enabled
+        immediate: true
+      when: firewalld_state.stdout == "active"
+
+handlers:
+    - name: Re-export shares
+      ansible.builtin.command: exportfs -ra
