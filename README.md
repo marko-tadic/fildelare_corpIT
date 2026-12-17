@@ -23,9 +23,9 @@ The infrastructure runs on three Oracle Linux virtual machines managed via **Vag
 
 ![Vagrant Status](images/vagrantstatus.png)
 - *Vagrant status*
+---
 ![Ansible Status](images/ansiblestatus.png)
 - *Ansible status*
-
 ---
 
 ![Cross-platform](images/sambatest.png)
