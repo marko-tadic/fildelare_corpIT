@@ -1,6 +1,6 @@
 # Task 2 - Vagrant
 
-Using Visual Studio Code, I installed Vagrant and configured the file like this: 
+Using Visual Studio Code, I created and configured the Vagrantfile like this: 
 ```
 Vagrant.configure("2") do |config|
   config.vm.box = "oraclelinux/10"
