@@ -1,6 +1,6 @@
 ---
 - name: configure nfs server
-  hosts: nfs-server
+  hosts: nfs_server
   become: true
   tasks:
     - name: install nfs utils
@@ -9,6 +9,7 @@
           - nfs-utils
           - acl
         state: present
+    
     - name: create nfs shared group
       ansible.builtin.group:
         name: "{{ nfs_group  }}"
@@ -49,8 +50,8 @@
     - name: configure /etc/exports
       ansible.builtin.lineinfile:
         path: /etc/exports
-        line: "{{ nfs_export_path }} {{ nfs_client_ip }}(rw,sync,no_root_squash,no_all_squash)"
-        create: true
+        line: "{{ nfs_export_path }} {{ hostvars[item]['ansible_host'] }}(rw,sync,no_root_squash,no_all_squash)"
+      loop: "{{ groups['nfs_client'] }}"
       notify: Re-export shares
     
     - name: enable and start nfs-server
@@ -73,6 +74,40 @@
         immediate: true
       when: firewalld_state.stdout == "active"
 
-handlers:
+  handlers:
     - name: Re-export shares
       ansible.builtin.command: exportfs -ra
+
+- name: configure NFS client
+  hosts: nfs_client
+  become: true
+  tasks:
+    - name: install nfs utils
+      ansible.builtin.yum:
+        name: nfs-utils
+        state: present
+        
+    - name: create mount point
+      ansible.builtin.file:
+        path: "{{ nfs_mount_path }}"
+        state: directory
+        
+    - name: mount NFS share   
+      ansible.builtin.mount:
+        src: "{{ nfs_server_ip }}:{{ nfs_export_path }}"
+        path: "{{ nfs_mount_path }}"
+        fstype: nfs
+        opts: defaults,_netdev
+        state: mounted
+        
+    - name: Create NFS shared group on client
+      ansible.builtin.group:
+        name: "{{ nfs_group }}"
+        gid: "{{ nfs_gid }}"
+        state: present
+        
+    - name: Add vagrant user to shared group on client
+      ansible.builtin.user:
+        name: vagrant
+        groups: "{{ nfs_group }}"
+        append: true
